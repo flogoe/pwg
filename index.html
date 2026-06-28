@@ -1,0 +1,443 @@
+<html>
+
+<head>
+    <meta CHARSET='utf-8'>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Password generator</title>
+
+    <style>
+        label {
+            margin-right: 10px;
+        }
+
+        #hiddenDisplayWrapper {
+            /* visibility: hidden; */
+            position: absolute;
+            top: -100px;
+            left: -100px;
+            width: 0px;
+            height: 0px;
+        }
+
+        @media screen and (min-width: 401px) {
+            body {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                height: 100%;
+                margin: 0;
+                background: black;
+                color: #00ff00;
+                font-family: Sans-Serif;
+            }
+
+            h1 {
+                margin-bottom: 0;
+                text-align: center;
+            }
+
+            .contentWrapper {
+                display: flex;
+                flex-direction: column;
+                width: fit-content;
+                max-width: 800px;
+                padding: 25px;
+                border: 1px solid #00ff00;
+            }
+
+            .intro {
+                text-align: left;
+                display: block;
+                margin: 25px;
+                max-width: 800px;
+
+            }
+
+            input {
+                max-width: 180px;
+
+            }
+
+            .displayWrapper {
+                background: #00ff00;
+                padding: 15px;
+                margin: 25px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                color: black;
+                /* visibility: hidden; */
+                word-break: break-all;
+
+            }
+
+            .button {
+                cursor: pointer;
+                color: #00ff00;
+                padding: 5px;
+                width: 100%;
+                text-align: center;
+                border: 1px solid #00ff00;
+                box-sizing: border-box;
+
+            }
+
+            .button:hover {
+                background: #00ff00;
+                color: black;
+            }
+
+            .buttonWrapper {
+                display: flex;
+
+            }
+
+
+            input {
+                background: black;
+                border: 1px solid #0f0;
+                color: #0f0;
+                text-align: center;
+            }
+
+
+            .inputWrapper {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .row {
+                display: flex;
+                flex-direction: row;
+                justify-content: center;
+                align-items: center;
+                margin: 5px;
+            }
+
+            #masterpasswordConfirmLable {
+                margin-left: 10px;
+            }
+
+            #passwordLengthLabel {
+                margin-left: 10px;
+            }
+
+
+        }
+
+        @media screen and (max-width: 400px) {
+            body {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                height: 100%;
+                margin: 0;
+                background: black;
+                color: #00ff00;
+                font-family: Sans-Serif;
+            }
+
+            h1 {
+                margin-bottom: 0;
+                text-align: center;
+            }
+
+            .contentWrapper {
+                display: flex;
+                flex-direction: column;
+                width: fit-content;
+                max-width: 800px;
+                padding: 25px;
+                border: 1px solid #00ff00;
+            }
+
+            .intro {
+                text-align: left;
+                display: block;
+                margin: 25px;
+                max-width: 800px;
+
+            }
+
+            input {
+                max-width: 180px;
+            }
+
+            .displayWrapper {
+                background: #00ff00;
+                padding: 15px;
+                margin: 25px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                color: black;
+                /* visibility: hidden; */
+                max-width: 320px;
+                word-break: break-all;
+
+            }
+
+            .button {
+                cursor: pointer;
+                color: #00ff00;
+                padding: 5px;
+                width: 100%;
+                text-align: center;
+                border: 1px solid #00ff00;
+
+            }
+
+            .button:hover {
+                background: #00ff00;
+                color: black;
+            }
+
+            input {
+                background: black;
+                border: 1px solid #0f0;
+                color: #0f0;
+                text-align: center;
+            }
+
+
+            .inputWrapper {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .row {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                margin: 5px;
+                flex-direction: column;
+            }
+
+            #masterpasswordConfirmLable {
+                margin-left: 10px;
+            }
+        }
+    </style>
+
+
+    <script>
+        var CHARSET =
+            "Hpsr=nDIOf+XEFG-4lJKM.ouwCq,xAB#1&aYZ0b357Ncvde&afghijyklmneghijkotLzpq=rstPQuVvwxy+zSABCbDEFG.HIJ6KLMNRTUdm892#OPQRSTcUVWXYZ01,23W456789-";
+        var SPECIAL_CHARSET = '=+-,.%&$#@';
+
+        function generatePassword() {
+            const SERVICE_NAME = document.getElementById('serviceName').value;
+            const MASTERPASSWORD = document.getElementById('masterpassword').value;
+            const MASTERPASSWORD_CONFIRM = document.getElementById('masterpasswordConfirm').value;
+            const PASSWORD_LENGTH = document.getElementById('passwordLength').value;
+
+
+
+            if (MASTERPASSWORD != MASTERPASSWORD_CONFIRM) {
+                alert('Passwords do not match!')
+                return;
+            }
+
+            // Defining Exponent
+
+            var exponent;
+
+            if (((SERVICE_NAME.length + getCharCodeValueSum(MASTERPASSWORD)) % (SERVICE_NAME.length * 2)) !=
+                0) {
+                exponent = ((SERVICE_NAME.length + getCharCodeValueSum(MASTERPASSWORD)) % (SERVICE_NAME.length *
+                    2));
+            } else {
+                exponent = ((SERVICE_NAME.length + getCharCodeValueSum(MASTERPASSWORD)) % ((SERVICE_NAME
+                    .length +
+                    1) * 2))
+            }
+
+
+            var buffer = new TextEncoder("utf-8").encode(SERVICE_NAME + MASTERPASSWORD + CHARSET.charAt(
+                exponent))
+            crypto.subtle.digest("SHA-512", buffer).then(function (hash) {
+                addSpecialChars(hex(hash), PASSWORD_LENGTH, false);
+            });
+
+        }
+
+
+        function hex(buffer) {
+            var hexCodes = [];
+            var view = new DataView(buffer);
+            for (var i = 0; i < view.byteLength; i += 4) {
+                // Using getUint32 reduces the number of iterations needed (we process 4 bytes each time)
+                var value = view.getUint32(i)
+                // toString(16) will give the hex representation of the number without padding
+                var stringValue = value.toString(16)
+                // We use concatenation and slice for padding
+                var padding = '00000000'
+                var paddedValue = (padding + stringValue).slice(-padding.length)
+                hexCodes.push(paddedValue);
+            }
+            // Join all the hex strings into one
+
+            return hexCodes.join("");
+        }
+
+
+        function addSpecialChars(hash, passwordLength, hidden) {
+            var hashCharArray = hash.split("");
+            var hashWithSpecialChars = [];
+            var hashWithSpecialAndUpperChars = "";
+            for (let i = 0; i < hashCharArray.length; i++) {
+                if (i % 4 == 0) {
+                    hashWithSpecialChars.push(SPECIAL_CHARSET.charAt(hashCharArray[i] % SPECIAL_CHARSET
+                        .length));
+                }
+                hashWithSpecialChars.push(hashCharArray[i]);
+            }
+
+            for (let i = 0; i < hashWithSpecialChars.length; i++) {
+                if (i % 3 == 0) {
+                    hashWithSpecialAndUpperChars += makeCharUpperCase(hashWithSpecialChars[i])
+                } else {
+                    hashWithSpecialAndUpperChars += hashWithSpecialChars[i];
+
+                }
+            }
+
+            if (hidden === false) {
+                printPassword(hashWithSpecialAndUpperChars, passwordLength)
+            }
+            if (hidden === true) {
+                document.getElementById('hiddenDisplayWrapper').value = hashWithSpecialAndUpperChars.substr(0,
+                    passwordLength);
+                copyToClipboard()
+                document.getElementById('displayWrapper').innerHTML = "GENERATED"
+            }
+
+        }
+
+
+        function makeCharUpperCase(character) {
+            if (!isNaN(character * 1)) {
+                return character;
+            } else {
+                return character.toUpperCase()
+            }
+        }
+
+        function getCharCodeValueSum(inputString) {
+            var sum = 0;
+            for (let i = 0; i < inputString.length; i++) {
+                sum += inputString.charCodeAt(i);
+            }
+            return sum;
+        }
+
+        function printPassword(password, passwordLength) {
+            document.getElementById('displayWrapper').innerHTML = password.substr(0, passwordLength);
+            document.getElementById('hiddenDisplayWrapper').value = password.substr(0, passwordLength);
+
+        }
+
+        function clearGenerator() {
+            document.getElementById('serviceName').value = "";
+            document.getElementById('masterpassword').value = "";
+            document.getElementById('masterpasswordConfirm').value = "";
+            document.getElementById('displayWrapper').innerHTML = "";
+        }
+
+        function copyToClipboard() {
+            const displayWrapper = document.getElementById('hiddenDisplayWrapper');
+            displayWrapper.style.visibility = "visible";
+            displayWrapper.select()
+            displayWrapper.setSelectionRange(0, 99999) // used for mobile phone
+            document.execCommand("copy")
+            document.getElementById('hiddenDisplayWrapper').value = ""
+            displayWrapper.style.visibility = "hidden";
+        }
+
+        function generateAndCopy() {
+            const SERVICE_NAME = document.getElementById('serviceName').value;
+            const MASTERPASSWORD = document.getElementById('masterpassword').value;
+            const MASTERPASSWORD_CONFIRM = document.getElementById('masterpasswordConfirm').value;
+            const PASSWORD_LENGTH = document.getElementById('passwordLength').value;
+
+            var CHARSET =
+                "Hpsr=nDIOf+XEFG-4lJKM.ouwCq,xAB#1&aYZ0b357Ncvde&afghijyklmneghijkotLzpq=rstPQuVvwxy+zSABCbDEFG.HIJ6KLMNRTUdm892#OPQRSTcUVWXYZ01,23W456789-";
+            var SPECIAL_CHARSET = '=+-,.%&$#@';
+
+            if (MASTERPASSWORD != MASTERPASSWORD_CONFIRM) {
+                alert('Passwords do not match!')
+                return;
+            }
+
+            // Defining Exponent
+
+            var exponent;
+
+            if (((SERVICE_NAME.length + getCharCodeValueSum(MASTERPASSWORD)) % (SERVICE_NAME.length * 2)) !=
+                0) {
+                exponent = ((SERVICE_NAME.length + getCharCodeValueSum(MASTERPASSWORD)) % (SERVICE_NAME.length *
+                    2));
+            } else {
+                exponent = ((SERVICE_NAME.length + getCharCodeValueSum(MASTERPASSWORD)) % ((SERVICE_NAME
+                    .length +
+                    1) * 2))
+            }
+
+
+            var buffer = new TextEncoder("utf-8").encode(SERVICE_NAME + MASTERPASSWORD + CHARSET.charAt(
+                exponent))
+            crypto.subtle.digest("SHA-512", buffer).then(function (hash) {
+                addSpecialChars(hex(hash), PASSWORD_LENGTH, true);
+            });
+        }
+    </script>
+</head>
+
+<body>
+    <h1>Password Generator</h1>
+    <p>Version 2.0</p>
+    <div class="intro">
+
+    </div>
+    <div class='contentWrapper'>
+
+        <div class="inputWrapper">
+
+            <div class="row">
+                <label for="serviceName">Name of service:</label>
+                <input id='serviceName' name='serviceName' type="text" value=''>
+
+                <label id="passwordLengthLabel" for='passwordLength'>Length:</label>
+                <input id='passwordLength' name='passwordLength' type="number" value="64">
+            </div>
+
+
+            <div class="row">
+                <label for="password">Master password:</label>
+                <input id='masterpassword' type="password" value=''>
+                <label id="masterpasswordConfirmLable" for="masterpasswordConfirm">Confirm master password:</label>
+                <input id='masterpasswordConfirm' type="password" value=''>
+            </div>
+
+        </div>
+
+        <div id='displayWrapper' class='displayWrapper'> </div>
+        <textarea id='hiddenDisplayWrapper'></textarea>
+
+
+
+        <div class="buttonWrapper">
+            <div class="button" onclick='generatePassword()'>Generate</div>
+            <div class="button" onclick='generateAndCopy()'>Hide & Copy</div>
+        </div>
+
+        <div class="buttonWrapper">
+            <div class="button" onclick='clearGenerator()'>Clear</div>
+            <div class="button" onclick='copyToClipboard()'>Copy</div>
+        </div>
+    </div>
+</body>
+
+</html>
